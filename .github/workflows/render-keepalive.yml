@@ -1,0 +1,63 @@
+name: Parsa-Rome keep alive
+
+on:
+  schedule:
+    # Runs at :02, :16, :30, :44 and :58.
+    # This keeps the maximum gap at 14 minutes while avoiding the top of the hour.
+    - cron: '2/14 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parsa-rome-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping-site:
+    name: Open Parsa-Rome loading page and exit
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Request the website once
+        shell: bash
+        env:
+          SITE_URL: https://parsa-rome.onrender.com/
+        run: |
+          set -euo pipefail
+
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+
+          set +e
+          http_code="$(curl \
+            --location \
+            --silent \
+            --show-error \
+            --connect-timeout 15 \
+            --max-time 50 \
+            --user-agent "Mozilla/5.0 (compatible; ParsaRomeKeepAlive/1.0)" \
+            --output "$response_file" \
+            --write-out '%{http_code}' \
+            "$SITE_URL")"
+          curl_exit=$?
+          set -e
+
+          echo "HTTP status: ${http_code:-000}"
+
+          if [ "$curl_exit" -ne 0 ]; then
+            echo "::error::Website request failed (curl exit code $curl_exit)."
+            exit "$curl_exit"
+          fi
+
+          if [[ ! "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+            echo "::error::Website returned HTTP $http_code."
+            exit 1
+          fi
+
+          if grep -Fq 'در حال آماده‌سازی میدان نبرد' "$response_file"; then
+            echo "Loading page detected. Ending this run immediately."
+          else
+            echo "Website responded successfully. The loading text was not present in the raw HTML; no further interaction is performed."
+          fi
