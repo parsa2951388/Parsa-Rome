@@ -18,7 +18,7 @@ jobs:
   ping-site:
     name: Open Parsa-Rome loading page and exit
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - name: Request the website once
         shell: bash
@@ -36,7 +36,7 @@ jobs:
             --silent \
             --show-error \
             --connect-timeout 15 \
-            --max-time 50 \
+            --max-time 110 \
             --user-agent "Mozilla/5.0 (compatible; ParsaRomeKeepAlive/1.0)" \
             --output "$response_file" \
             --write-out '%{http_code}' \
