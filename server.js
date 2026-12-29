@@ -997,7 +997,8 @@ var require_receiver = __commonJS({
         } while (this._loop);
         this.flushConsumedBuffers();
         if (!this._errored) cb();
-      }      /**
+      }
+      /**
        * Reads the first two bytes of a frame.
        *
        * @param {Function} cb Callback
@@ -1996,7 +1997,8 @@ var require_event_target = __commonJS({
       get type() {
         return this[kType];
       }
-    };    Object.defineProperty(Event.prototype, "target", { enumerable: true });
+    };
+    Object.defineProperty(Event.prototype, "target", { enumerable: true });
     Object.defineProperty(Event.prototype, "type", { enumerable: true });
     var CloseEvent = class extends Event {
       /**
@@ -2995,7 +2997,8 @@ var require_websocket = __commonJS({
         } catch (err) {
           if (websocket._redirects === 0) throw err;
           emitErrorAndClose(websocket, err);
-          return;        }
+          return;
+        }
         if (websocket._redirects) {
           websocket.emit("redirect", websocket.url, req);
         }
@@ -3994,7 +3997,8 @@ function createSim(opts = {}) {
       y: s === 0 ? clamp(y, far.lim, RIVER_TOP - 14) : clamp(y, RIVER_BOT + 14, far.lim)
     };
   }
-  function pushOut(u) {    for (const o of G.ents) {
+  function pushOut(u) {
+    for (const o of G.ents) {
       if (o.kind === "unit" || o.hp <= 0) continue;
       if (u.ret && o.kind === "fort" && o.king && o.s === u.s) continue;
       const r = obstacleRadius(o);
