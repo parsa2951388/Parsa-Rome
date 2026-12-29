@@ -4171,12 +4171,10 @@ function createSim(opts = {}) {
     }
     const enemyKing = () => G.ents.find((f) => f.kind === "fort" && f.king && f.s !== e.s);
     const enemyPrincessTower = () => {
-      const towers = G.ents.filter((f) => f.kind === "fort" && f.s !== e.s && !f.king && f.hp > 0);
-      const laneTower = towers.find((f) => BRIDGE_X[f.lane] === e.lx);
-      if (laneTower) return laneTower;
-      const laneX = e.lx || e.x;
-      towers.sort((a, b) => Math.abs(a.x - laneX) - Math.abs(b.x - laneX));
-      return towers[0] || enemyKing();
+      const laneTower = G.ents.find((f) =>
+        f.kind === "fort" && f.s !== e.s && !f.king && BRIDGE_X[f.lane] === e.lx
+      );
+      return laneTower && laneTower.hp > 0 ? laneTower : enemyKing();
     };
     if (!t) t = enemyPrincessTower();
     if (!t) {
