@@ -1,0 +1,77 @@
+name: Publish verified Pars-Rome AI difficulty
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/publish-verified-ai-difficulty.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Update the production static-site branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("index.html")
+          source = path.read_text(encoding="utf-8")
+          old = 'Os=["آسان","معمولی","سخت","اسطوره"]'
+          new = 'Os=["آسان","متوسط","سخت"]'
+          if old in source:
+              if source.count(old) != 1:
+                  raise SystemExit("Expected exactly one AI difficulty array in main/index.html")
+              source = source.replace(old, new, 1)
+          elif new not in source:
+              raise SystemExit("Could not locate the expected AI difficulty array in main/index.html")
+          if 'https://parsa-rome-v1-1.onrender.com/' not in source:
+              raise SystemExit("The static site must keep its separate online Node backend URL")
+          path.write_text(source, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- index.html; then
+            git add index.html
+            git commit -m "Fix Pars-Rome AI difficulty options"
+            git push origin HEAD:main
+          fi
+
+      - name: Update the online Node service branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin pars-rome-v1.1-update
+          git checkout -B pars-rome-v1.1-update FETCH_HEAD
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("index.html")
+          source = path.read_text(encoding="utf-8")
+          old = 'Os=["آسان","معمولی","سخت","اسطوره"]'
+          new = 'Os=["آسان","متوسط","سخت"]'
+          if old in source:
+              if source.count(old) != 1:
+                  raise SystemExit("Expected exactly one AI difficulty array in the Node branch")
+              source = source.replace(old, new, 1)
+          elif new not in source:
+              raise SystemExit("Could not locate the expected AI difficulty array in the Node branch")
+          if 'var pp=new URL("./"' not in source:
+              raise SystemExit("The Node service must keep its same-origin backend URL")
+          path.write_text(source, encoding="utf-8")
+          PY
+          if ! git diff --quiet -- index.html; then
+            git add index.html
+            git commit -m "Fix Pars-Rome AI difficulty options"
+            git push origin HEAD:pars-rome-v1.1-update
+          fi
