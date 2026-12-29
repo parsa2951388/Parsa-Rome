@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: parsa-rome-online
+    name: parsa-rome-v1-1
     runtime: node
     plan: free
     region: frankfurt
