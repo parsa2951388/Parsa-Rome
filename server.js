@@ -4170,7 +4170,15 @@ function createSim(opts = {}) {
       return;
     }
     const enemyKing = () => G.ents.find((f) => f.kind === "fort" && f.king && f.s !== e.s);
-    if (!t) t = G.ents.find((f) => f.kind === "fort" && f.s !== e.s && !f.king && BRIDGE_X[f.lane] === e.lx && f.hp > 0) || enemyKing();
+    const enemyPrincessTower = () => {
+      const towers = G.ents.filter((f) => f.kind === "fort" && f.s !== e.s && !f.king && f.hp > 0);
+      const laneTower = towers.find((f) => BRIDGE_X[f.lane] === e.lx);
+      if (laneTower) return laneTower;
+      const laneX = e.lx || e.x;
+      towers.sort((a, b) => Math.abs(a.x - laneX) - Math.abs(b.x - laneX));
+      return towers[0] || enemyKing();
+    };
+    if (!t) t = enemyPrincessTower();
     if (!t) {
       e.state = "idle";
       e.vx = e.vy = 0;
@@ -4194,7 +4202,7 @@ function createSim(opts = {}) {
         }
         e.dodge = null;
       }
-      if (short) t = enemyKing();
+      if (short) t = enemyPrincessTower();
     } else e.dodge = null;
     e.tg = t;
     const reach = r + (t.kind === "fort" ? 55 : t.kind === "unit" ? 0 : 34);
